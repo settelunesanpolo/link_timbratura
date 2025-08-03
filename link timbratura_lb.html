@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Timbratura Luca Bartoli</title>
+  <script>
+    const targetLat = 44.636568;
+    const targetLng = 10.425306;
+    const maxDistanceMeters = 15;
+
+    function toRadians(degrees) {
+      return degrees * Math.PI / 180;
+    }
+
+    function getDistance(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const dLat = toRadians(lat2 - lat1);
+      const dLon = toRadians(lon2 - lon1);
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function checkLocation() {
+      navigator.geolocation.getCurrentPosition(function(pos) {
+        const dist = getDistance(pos.coords.latitude, pos.coords.longitude, targetLat, targetLng);
+        if (dist <= maxDistanceMeters) {
+          document.getElementById('accesso').style.display = 'block';
+          document.getElementById('errore').style.display = 'none';
+        } else {
+          document.getElementById('accesso').style.display = 'none';
+          document.getElementById('errore').style.display = 'block';
+        }
+      }, function(error) {
+        alert("⚠️ Geolocalizzazione non abilitata o rifiutata.");
+      });
+    }
+  </script>
+</head>
+<body onload="checkLocation()" style="font-family: sans-serif;">
+  <h2>Ciao Luca Bartoli!</h2>
+  <div id="accesso" style="display:none;">
+    <p style="color:green;">✅ Posizione verificata. Puoi timbrare:</p>
+    <a href="https://forms.gle/2RtQBzhcfNXVGudFA" target="_blank">Apri il modulo</a>
+  </div>
+  <div id="errore" style="display:none; color:red;">
+    <p>❌ Sei fuori dall’area autorizzata per timbrare.</p>
+  </div>
+</body>
+</html>
